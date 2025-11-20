@@ -19,7 +19,7 @@ const StudentCreate = z.object({
   gender: z.enum(["male", "female", "other"]).optional(),
   studentId: z.string(),
   enrolledAt: z.string().optional(),
-  meta: z.record(z.any()).optional(),
+  meta: z.record(z.string(), z.any()).optional(),
 });
 const StudentUpdate = StudentCreate.partial();
 
@@ -29,7 +29,7 @@ const TeacherCreate = z.object({
   email: z.string().email().optional(),
   teacherId: z.string(),
   subjects: z.array(z.string()).optional(),
-  meta: z.record(z.any()).optional(),
+  meta: z.record(z.string(), z.any()).optional(),
 });
 const TeacherUpdate = TeacherCreate.partial();
 
@@ -38,7 +38,7 @@ const ClassCreate = z.object({
   code: z.string().optional(),
   teacherId: z.string().optional(),
   studentIds: z.array(z.string()).optional(),
-  schedule: z.record(z.any()).optional(),
+  schedule: z.record(z.string(), z.any()).optional(),
 });
 const ClassUpdate = ClassCreate.partial();
 
@@ -68,7 +68,7 @@ const ReportUpdate = ReportCreate.partial();
 const ChangeItem = z.object({
   collection: z.enum(["students", "teachers", "classes", "attendance", "grades", "reports"]),
   action: z.enum(["create", "update", "delete"]),
-  payload: z.record(z.any()),
+  payload: z.record(z.string(), z.any()),
 });
 const SyncBody = z.object({ items: z.array(ChangeItem) });
 
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
     const json = await req.json();
     const parse = SyncBody.safeParse(json);
     if (!parse.success) {
-      return NextResponse.json({ error: "Invalid payload", details: parse.error.errors }, { status: 400 });
+      return NextResponse.json({ error: "Invalid payload", details: parse.error.issues }, { status: 400 });
     }
 
     const results = await processSync(user, parse.data.items);

@@ -10,7 +10,7 @@
     "format": "biome format --write",
     "test": "jest --passWithNoTests",
     "desktop:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
-    "desktop:build": "next build && next export && electron-builder"
+    "desktop:build": "next build && electron-builder"
   },
   "main": "electron/main.js",
   "build": {

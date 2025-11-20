@@ -9,7 +9,7 @@ export type RequireAuthOptions = {
 
 export async function requireAuth(req: NextRequest, opts?: RequireAuthOptions) {
   // Uses Clerk server-side helper to get userId from session (App Router aware)
-  const { userId } = auth();
+  const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

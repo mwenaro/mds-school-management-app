@@ -1,6 +1,6 @@
-import mongoose, { Document, Model } from "mongoose";
+import mongoose, { Model } from "mongoose";
 
-export interface IAudit extends Document {
+export interface IAudit {
   action: string;
   collection: string;
   recordId?: string;
