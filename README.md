@@ -34,3 +34,67 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Project: MDS School Management (Offline-first)
+
+This repository is an offline-first, multi-tenant school management system built with Next.js (App Router), TypeScript, Mongoose (MongoDB), NeDB (local queue for offline), and Clerk for authentication. It includes a demo page for queuing offline changes and a server-side `/api/sync` endpoint that validates, batches, and applies changes with role-based access control.
+
+### Quickstart (dev)
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a `.env.local` and set required env vars (example):
+
+```
+MONGODB_URI=mongodb://localhost:27017/mds
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+AUTH_SYNC_SECRET=your-webhook-secret
+```
+
+3. Run dev server:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` and visit `/demo` to try the offline queue demo.
+
+### Desktop (Windows) development
+
+Start the Next dev server and Electron wrapper together:
+
+```bash
+npm run desktop:dev
+```
+
+Note: `desktop:build` uses `next export` which may not support all App Router features; for a production desktop app you may prefer packaging a Node server + Electron.
+
+### Admin webhook
+
+Use the admin-only webhook to safely upsert role and `schoolId` for a Clerk user (server-side). Call with header `x-auth-sync-secret: <AUTH_SYNC_SECRET>`:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/webhook \
+	-H "Content-Type: application/json" \
+	-H "x-auth-sync-secret: $AUTH_SYNC_SECRET" \
+	-d '{"clerkId":"clerk_123","role":"admin","schoolId":"<mongoId>"}'
+```
+
+### Tests
+
+Run unit and integration tests (uses an in-memory MongoDB):
+
+```bash
+npm test
+```
+
+### Notes & next steps
+- Configure Clerk keys and domains for auth flows.
+- Consider replacing the header-secret with Clerk webhook signature verification for stronger security.
+- Add more UI pages for admin/school management and polish the offline UX.
+
