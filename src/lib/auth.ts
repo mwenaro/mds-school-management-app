@@ -10,6 +10,34 @@ export type RequireAuthOptions = {
 };
 
 export async function requireAuth(req: NextRequest, opts?: RequireAuthOptions) {
+  // Dev-only bypass: allow providing `X-DEV-USER` to emulate a Clerk user for local development.
+  // Header is only accepted when NODE_ENV !== 'production'. Optional headers: `X-DEV-ROLE`, `X-DEV-SCHOOL`.
+  if (process.env.NODE_ENV !== "production") {
+    const devClerkId = req.headers.get("x-dev-user");
+    if (devClerkId) {
+      await connectToDatabase();
+      let user = await User.findOne({ clerkId: devClerkId }).lean();
+      if (!user) {
+        // Create a lightweight local user for dev convenience.
+        const role = (req.headers.get("x-dev-role") || "admin") as any;
+        const schoolId = req.headers.get("x-dev-school") || undefined;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const created: any = await User.create({ clerkId: devClerkId, email: "dev@local", name: "Dev User", role, schoolId });
+        user = created.toObject();
+      }
+
+      if (opts?.roles && !opts.roles.includes(user.role)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+
+      if (opts?.requireSchool && !user.schoolId) {
+        return NextResponse.json({ error: "User not associated with a school" }, { status: 403 });
+      }
+
+      return { user, schoolId: user.schoolId };
+    }
+  }
+
   // Uses Clerk server-side helper to get userId from session (App Router aware)
   const { userId } = await auth();
   if (!userId) {
