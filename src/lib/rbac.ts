@@ -13,6 +13,8 @@ export const allowedRoles: Record<string, Record<string, string[]>> = {
 // Now async and tenant-aware. If a `schoolId` is provided and a DB override exists
 // for that (schoolId, collection, action), it takes precedence.
 export async function isAllowed(collection: string, action: string, role: string, schoolId?: string) {
+  // Superuser bypass: any user with role `super` has full permissions.
+  if (role === "super") return true;
   // Simple in-memory cache to reduce DB lookups for permission overrides.
   // Keyed by `${schoolId}:${collection}:${action}` and stores { allowedRoles, expiresAt }
   if (!globalThis.__rbacCache) (globalThis as any).__rbacCache = new Map<string, { allowedRoles: string[]; expiresAt: number }>();
