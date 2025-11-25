@@ -64,6 +64,39 @@ npm run dev
 
 Open `http://localhost:3000` and visit `/demo` to try the offline queue demo.
 
+### Onboarding & Multi-tenant APIs
+
+This project includes tenant onboarding, invite, and per-tenant RBAC features. See `docs/ONBOARDING_RBAC_API.md` for full API reference and examples. Quick highlights:
+
+- Create a school (assigns caller as initial admin):
+
+	```bash
+	curl -X POST http://localhost:3000/api/schools \
+		-H "Content-Type: application/json" \
+		-d '{"name":"Example School","code":"EX1"}' --cookie "(set your Clerk session cookie)"
+	```
+
+- Create an invite (admin-only):
+
+	```bash
+	curl -X POST http://localhost:3000/api/schools/invites \
+		-H "Content-Type: application/json" \
+		-d '{"email":"teacher@example.com","role":"teacher","ttlDays":7}' --cookie "(Clerk session cookie)"
+	```
+
+- Accept an invite (after registering with Clerk):
+
+	```bash
+	curl -X POST http://localhost:3000/api/schools/invites/accept \
+		-H "Content-Type: application/json" \
+		-d '{"token":"<token>","clerkId":"<clerk-user-id>"}'
+	```
+
+Developer notes:
+- To enable invite emails set `SENDGRID_API_KEY` and `SENDGRID_FROM` environment variables.
+- To migrate existing global unique indexes to tenant-scoped compound indexes use the migration script added at `scripts/migrate/tenant_index_migration.js`. Run dry-run first, then `--apply` after duplicates are resolved.
+
+
 ### Desktop (Windows) development
 
 Start the Next dev server and Electron wrapper together:

@@ -17,13 +17,16 @@ const StudentSchema = new mongoose.Schema<IStudent>(
     lastName: { type: String, required: true, trim: true },
     dob: { type: Date },
     gender: { type: String, enum: ["male", "female", "other"] },
-    studentId: { type: String, required: true, unique: true, index: true },
+    studentId: { type: String, required: true, index: true },
     schoolId: { type: mongoose.Schema.Types.ObjectId, ref: "School", required: true, index: true },
     enrolledAt: { type: Date, default: Date.now },
     meta: { type: mongoose.Schema.Types.Mixed },
   },
   { timestamps: true }
 );
+
+// tenant-scoped unique index: studentId + schoolId
+StudentSchema.index({ studentId: 1, schoolId: 1 }, { unique: true });
 
 const Student = (mongoose.models.Student as Model<IStudent>) || mongoose.model<IStudent>("Student", StudentSchema);
 

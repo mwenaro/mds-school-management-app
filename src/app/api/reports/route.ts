@@ -6,12 +6,10 @@ import { isAllowed } from "../../../lib/rbac";
 
 export async function GET(req: NextRequest) {
   try {
-    const authResult: any = await requireAuth(req);
+    const authResult: any = await requireAuth(req, { requireSchool: true });
     if (!authResult || !authResult.user) return authResult;
 
-    const { user } = authResult;
-    const schoolId = user.schoolId;
-    if (!schoolId) return NextResponse.json({ error: "User not associated with a school" }, { status: 403 });
+    const { user, schoolId } = authResult;
 
     await connectToDatabase();
     const url = new URL(req.url);
@@ -53,7 +51,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields (studentId,term,grades[])" }, { status: 400 });
     }
 
-    if (!isAllowed("reports", "create", user.role)) {
+    if (!(await isAllowed("reports", "create", user.role, schoolId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -84,7 +82,7 @@ export async function PATCH(req: NextRequest) {
     const schoolId = user.schoolId;
     if (!schoolId) return NextResponse.json({ error: "User not associated with a school" }, { status: 403 });
 
-    if (!isAllowed("reports", "update", user.role)) {
+    if (!(await isAllowed("reports", "update", user.role, schoolId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -116,7 +114,7 @@ export async function DELETE(req: NextRequest) {
     const schoolId = user.schoolId;
     if (!schoolId) return NextResponse.json({ error: "User not associated with a school" }, { status: 403 });
 
-    if (!isAllowed("reports", "delete", user.role)) {
+    if (!(await isAllowed("reports", "delete", user.role, schoolId))) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

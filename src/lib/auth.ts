@@ -5,6 +5,8 @@ import User from "../models/User";
 
 export type RequireAuthOptions = {
   roles?: Array<string>;
+  // if true, require the user to be associated with a School (tenant). Defaults to false.
+  requireSchool?: boolean;
 };
 
 export async function requireAuth(req: NextRequest, opts?: RequireAuthOptions) {
@@ -25,8 +27,13 @@ export async function requireAuth(req: NextRequest, opts?: RequireAuthOptions) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // Return user object to handlers for convenience
-  return { user };
+  // Optionally require the user to be associated with a school (tenant)
+  if (opts?.requireSchool && !user.schoolId) {
+    return NextResponse.json({ error: "User not associated with a school" }, { status: 403 });
+  }
+
+  // Return user object and resolved schoolId to handlers for convenience
+  return { user, schoolId: user.schoolId };
 }
 
 export default requireAuth;

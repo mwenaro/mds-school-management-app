@@ -1,4 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireAuth } from "../../../lib/auth";
+import createSchoolWithAdmin from "../../../lib/onboarding";
+
+export async function POST(req: NextRequest) {
+  try {
+    const authResult: any = await requireAuth(req);
+    if (!authResult || !authResult.user) return authResult;
+
+    const { user } = authResult;
+    const body = await req.json();
+    if (!body || !body.name) {
+      return NextResponse.json({ error: "Missing required field: name" }, { status: 400 });
+    }
+
+    // For security: only allow assigning the calling Clerk user as initial admin.
+    const requestedAdmin = body.adminClerkId || user.clerkId;
+    if (requestedAdmin !== user.clerkId) {
+      return NextResponse.json({ error: "Cannot assign a different adminClerkId" }, { status: 403 });
+    }
+
+    const result = await createSchoolWithAdmin(requestedAdmin, {
+      name: body.name,
+      code: body.code,
+      address: body.address,
+      meta: body.meta,
+    });
+
+    return NextResponse.json(result, { status: 201 });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+import { NextRequest, NextResponse } from "next/server";
 import connectToDatabase from "../../../lib/mongoose";
 import School from "../../../models/School";
 

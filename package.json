@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "migrate:indexes": "node ./scripts/migrate/tenant_index_migration.js",
     "lint": "biome check",
     "format": "biome format --write",
     "test": "jest --passWithNoTests",

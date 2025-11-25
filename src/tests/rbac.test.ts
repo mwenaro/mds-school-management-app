@@ -1,15 +1,15 @@
 import { isAllowed } from "../lib/rbac";
 
-describe("RBAC isAllowed", () => {
-  test("admin can create students", () => {
-    expect(isAllowed("students", "create", "admin")).toBe(true);
+describe("RBAC isAllowed (static fallback)", () => {
+  test("admin can create students", async () => {
+    expect(await isAllowed("students", "create", "admin")).toBe(true);
   });
 
-  test("teacher cannot delete students", () => {
-    expect(isAllowed("students", "delete", "teacher")).toBe(false);
+  test("teacher cannot delete students", async () => {
+    expect(await isAllowed("students", "delete", "teacher")).toBe(false);
   });
 
-  test("staff can update classes", () => {
-    expect(isAllowed("classes", "update", "staff")).toBe(true);
+  test("staff can update classes", async () => {
+    expect(await isAllowed("classes", "update", "staff")).toBe(true);
   });
 });
